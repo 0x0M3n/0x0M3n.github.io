@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>0x0M3n — dev &amp; security</title>
+<meta name="description" content="0x0M3n — developer & security researcher. Projects, writeups, and contact.">
+<meta name="theme-color" content="#0a0a0a">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:            #0a0a0a;
+    --bg-raised:     #121212;
+    --line:          #232323;
+    --text:          #e8e6e1;
+    --text-dim:      #7a7a76;
+    --text-faint:    #4a4a47;
+    --accent:        #c9502c;   /* omen red-amber, used sparingly */
+    --accent-dim:    #6e3320;
+    --ok:            #5fae7a;
+
+    --mono: 'JetBrains Mono', ui-monospace, monospace;
+    --sans: 'Inter', system-ui, sans-serif;
+  }
+
+  *{margin:0;padding:0;box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    background:var(--bg);
+    color:var(--text);
+    font-family:var(--sans);
+    line-height:1.6;
+    -webkit-font-smoothing:antialiased;
+  }
+  ::selection{background:var(--accent-dim);color:var(--text);}
+
+  a{color:inherit;text-decoration:none;}
+  .mono{font-family:var(--mono);}
+
+  /* faint scanline / grain vignette over whole page */
+  body::before{
+    content:"";
+    position:fixed;inset:0;
+    pointer-events:none;
+    z-index:50;
+    background:radial-gradient(ellipse at 50% 0%, rgba(201,80,44,0.04), transparent 55%);
+  }
+
+  .wrap{max-width:880px;margin:0 auto;padding:0 24px;}
+
+  /* ---------- NAV ---------- */
+  header{
+    position:sticky;top:0;z-index:40;
+    background:rgba(10,10,10,0.85);
+    backdrop-filter:blur(8px);
+    border-bottom:1px solid var(--line);
+  }
+  nav{
+    max-width:880px;margin:0 auto;padding:16px 24px;
+    display:flex;align-items:center;justify-content:space-between;
+  }
+  .brand{
+    font-family:var(--mono);font-weight:600;font-size:14px;letter-spacing:0.02em;
+    display:flex;align-items:center;gap:8px;
+  }
+  .brand .dot{
+    width:7px;height:7px;border-radius:50%;
+    background:var(--ok);
+    box-shadow:0 0 8px var(--ok);
+    animation:pulse 2.4s ease-in-out infinite;
+  }
+  @keyframes pulse{0%,100%{opacity:1;}50%{opacity:0.35;}}
+  .navlinks{display:flex;gap:28px;font-family:var(--mono);font-size:13px;color:var(--text-dim);}
+  .navlinks a:hover{color:var(--text);}
+  @media(max-width:560px){.navlinks{gap:16px;font-size:12px;}}
+
+  /* ---------- HERO ---------- */
+  .hero{padding:80px 0 56px;border-bottom:1px solid var(--line);}
+  .term{
+    background:var(--bg-raised);
+    border:1px solid var(--line);
+    border-radius:6px;
+    overflow:hidden;
+    box-shadow:0 20px 60px -20px rgba(0,0,0,0.6);
+  }
+  .term-bar{
+    display:flex;align-items:center;gap:6px;
+    padding:10px 14px;
+    border-bottom:1px solid var(--line);
+    background:#0d0d0d;
+  }
+  .term-bar span{width:10px;height:10px;border-radius:50%;background:#2a2a2a;}
+  .term-bar .path{
+    margin-left:10px;font-family:var(--mono);font-size:12px;color:var(--text-faint);
+  }
+  .term-body{
+    padding:24px 20px 28px;
+    font-family:var(--mono);
+    font-size:14px;
+    min-height:168px;
+  }
+  .term-body .ln{margin-bottom:6px;white-space:pre-wrap;}
+  .prompt{color:var(--ok);}
+  .out{color:var(--text-dim);}
+  .out.warn{color:var(--accent);}
+  .cursor{
+    display:inline-block;width:7px;height:15px;
+    background:var(--text);
+    margin-left:2px;
+    animation:blink 1s step-end infinite;
+    vertical-align:-2px;
+  }
+  @keyframes blink{50%{opacity:0;}}
+
+  .hero h1{
+    margin-top:32px;
+    font-family:var(--mono);
+    font-size:clamp(28px,5vw,42px);
+    font-weight:700;
+    letter-spacing:-0.01em;
+  }
+  .hero h1 .accent{color:var(--accent);}
+  .hero p.tag{
+    margin-top:12px;
+    color:var(--text-dim);
+    font-size:16px;
+    max-width:52ch;
+  }
+  .hero-actions{margin-top:28px;display:flex;gap:12px;flex-wrap:wrap;}
+  .btn{
+    font-family:var(--mono);font-size:13px;
+    padding:10px 18px;border-radius:4px;
+    border:1px solid var(--line);
+    display:inline-flex;align-items:center;gap:8px;
+    transition:border-color .15s, background .15s;
+  }
+  .btn:hover{border-color:var(--text-faint);}
+  .btn.primary{background:var(--accent);border-color:var(--accent);color:#100704;font-weight:600;}
+  .btn.primary:hover{background:#d95f36;border-color:#d95f36;}
+
+  /* ---------- SECTIONS ---------- */
+  section{padding:64px 0;border-bottom:1px solid var(--line);}
+  .eyebrow{
+    font-family:var(--mono);font-size:12px;color:var(--accent);
+    letter-spacing:0.12em;text-transform:uppercase;margin-bottom:10px;
+  }
+  h2{font-family:var(--mono);font-size:22px;font-weight:600;margin-bottom:20px;}
+
+  .about-grid{display:grid;grid-template-columns:1.4fr 1fr;gap:40px;}
+  @media(max-width:680px){.about-grid{grid-template-columns:1fr;}}
+  .about-text p{color:var(--text-dim);margin-bottom:14px;font-size:15px;max-width:60ch;}
+  .about-text .edit-note{
+    margin-top:16px;font-family:var(--mono);font-size:12px;color:var(--text-faint);
+    border-left:2px solid var(--line);padding-left:10px;
+  }
+
+  .status-card{
+    background:var(--bg-raised);border:1px solid var(--line);border-radius:6px;
+    padding:18px 20px;font-family:var(--mono);font-size:13px;
+  }
+  .status-row{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--line);}
+  .status-row:last-child{border-bottom:none;}
+  .status-row .k{color:var(--text-faint);}
+  .status-row .v{color:var(--text);}
+  .status-row .v.ok{color:var(--ok);}
+
+  /* ---------- PROJECTS ---------- */
+  .repo-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;}
+  @media(max-width:680px){.repo-grid{grid-template-columns:1fr;}}
+  .repo-card{
+    background:var(--bg-raised);border:1px solid var(--line);border-radius:6px;
+    padding:18px 20px;transition:border-color .15s, transform .15s;
+    display:flex;flex-direction:column;gap:8px;
+  }
+  .repo-card:hover{border-color:var(--text-faint);transform:translateY(-2px);}
+  .repo-card .name{font-family:var(--mono);font-size:14px;font-weight:600;color:var(--text);}
+  .repo-card .name::before{content:"› ";color:var(--accent);}
+  .repo-card .desc{font-size:13px;color:var(--text-dim);flex:1;}
+  .repo-card .meta{
+    display:flex;gap:14px;font-family:var(--mono);font-size:11px;color:var(--text-faint);
+    margin-top:4px;
+  }
+  .repo-card .meta span{display:flex;align-items:center;gap:4px;}
+  .lang-dot{width:7px;height:7px;border-radius:50%;background:var(--accent);display:inline-block;}
+  .repo-empty, .repo-error{
+    font-family:var(--mono);font-size:13px;color:var(--text-faint);
+    grid-column:1/-1;padding:20px 0;
+  }
+
+  /* ---------- CONTACT ---------- */
+  .contact-row{display:flex;gap:14px;flex-wrap:wrap;}
+
+  footer{padding:36px 0 60px;}
+  footer .wrap{
+    display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;
+    font-family:var(--mono);font-size:12px;color:var(--text-faint);
+  }
+
+  @media(prefers-reduced-motion:reduce){
+    .cursor, .brand .dot{animation:none;}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <nav class="wrap">
+    <div class="brand"><span class="dot"></span>0x0M3n_</div>
+    <div class="navlinks">
+      <a href="#about">about</a>
+      <a href="#projects">projects</a>
+      <a href="#contact">contact</a>
+      <a href="https://github.com/0x0M3n" target="_blank" rel="noopener">github</a>
+    </div>
+  </nav>
+</header>
+
+<main>
+  <section class="hero wrap" style="border-bottom:none;padding-bottom:0;">
+    <div class="term">
+      <div class="term-bar">
+        <span></span><span></span><span></span>
+        <span class="path">guest@0x0m3n: ~</span>
+      </div>
+      <div class="term-body" id="termBody"></div>
+    </div>
+
+    <h1>0x0<span class="accent">M3n</span></h1>
+    <p class="tag">Developer & security researcher. I build tools, take things apart, and write down what's left over.</p>
+
+    <div class="hero-actions">
+      <a class="btn primary" href="#projects">View Projects</a>
+      <a class="btn" href="https://github.com/0x0M3n" target="_blank" rel="noopener">GitHub Profile</a>
+      <a class="btn" href="#contact">Contact</a>
+    </div>
+  </section>
+
+  <section id="about">
+    <div class="wrap about-grid">
+      <div class="about-text">
+        <div class="eyebrow">// about</div>
+        <h2>whoami</h2>
+        <p>I work at the intersection of building and breaking — writing software during the day and pulling it apart the rest of the time. Most of what ends up here started as a personal itch: a tool that didn't exist yet, or a system that didn't behave the way its documentation claimed.</p>
+        <p>This page is the front door to that work. Everything below pulls live from GitHub — no changelog to maintain by hand.</p>
+        <div class="edit-note">edit this bio in index.html → .about-text</div>
+      </div>
+      <div class="status-card">
+        <div class="status-row"><span class="k">STATUS</span><span class="v ok">ONLINE</span></div>
+        <div class="status-row"><span class="k">FOCUS</span><span class="v">dev / appsec</span></div>
+        <div class="status-row"><span class="k">LOCATION</span><span class="v">encrypted</span></div>
+        <div class="status-row"><span class="k">REPOS</span><span class="v" id="repoCount">—</span></div>
+        <div class="status-row"><span class="k">LAST PUSH</span><span class="v" id="lastPush">—</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="projects">
+    <div class="wrap">
+      <div class="eyebrow">// projects</div>
+      <h2>Recent repositories</h2>
+      <div class="repo-grid" id="repoGrid">
+        <div class="repo-empty">connecting to github…</div>
+      </div>
+    </div>
+  </section>
+
+  <section id="contact" style="border-bottom:none;">
+    <div class="wrap">
+      <div class="eyebrow">// contact</div>
+      <h2>Get in touch</h2>
+      <p style="color:var(--text-dim);max-width:52ch;margin-bottom:22px;font-size:15px;">
+        Open to collaboration, security disclosures, and interesting problems. Email is the most reliable channel.
+      </p>
+      <div class="contact-row">
+        <a class="btn primary" href="mailto:contact@0x0m3n.dev">mailto: contact@0x0m3n.dev</a>
+        <a class="btn" href="https://github.com/0x0M3n" target="_blank" rel="noopener">github.com/0x0M3n</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>© <span id="year"></span> 0x0M3n — built with nothing but a terminal</span>
+    <span>connection closed</span>
+  </div>
+</footer>
+
+<script>
+document.getElementById('year').textContent = new Date().getFullYear();
+
+/* ---- boot sequence typing effect ---- */
+const lines = [
+  { p:'guest@0x0m3n:~$ ', t:'whoami' },
+  { o:'0x0M3n — developer & security researcher' },
+  { p:'guest@0x0m3n:~$ ', t:'status --check' },
+  { o:'[ONLINE] accepting connections' },
+];
+const termBody = document.getElementById('termBody');
+
+function typeLine(el, text, speed, cb){
+  let i = 0;
+  const cursor = document.createElement('span');
+  cursor.className = 'cursor';
+  el.appendChild(cursor);
+  const iv = setInterval(()=>{
+    if(i < text.length){
+      cursor.insertAdjacentText('beforebegin', text[i]);
+      i++;
+    } else {
+      clearInterval(iv);
+      cursor.remove();
+      cb && cb();
+    }
+  }, speed);
+}
+
+function runBoot(idx){
+  if(idx >= lines.length) return;
+  const row = document.createElement('div');
+  row.className = 'ln';
+  termBody.appendChild(row);
+  const line = lines[idx];
+
+  if(line.p){
+    const promptSpan = document.createElement('span');
+    promptSpan.className = 'prompt';
+    promptSpan.textContent = line.p;
+    row.appendChild(promptSpan);
+    typeLine(row, line.t, 42, ()=> setTimeout(()=>runBoot(idx+1), 320));
+  } else {
+    const outSpan = document.createElement('span');
+    outSpan.className = line.o.includes('ONLINE') ? 'out' : 'out';
+    row.appendChild(outSpan);
+    if(line.o.includes('ONLINE')){
+      outSpan.innerHTML = '[<span style="color:var(--ok)">ONLINE</span>] accepting connections';
+      setTimeout(()=>runBoot(idx+1), 500);
+    } else {
+      typeLine(row, line.o, 14, ()=> setTimeout(()=>runBoot(idx+1), 260));
+    }
+  }
+}
+runBoot(0);
+
+/* ---- live GitHub data ---- */
+const USER = '0x0M3n';
+const repoGrid = document.getElementById('repoGrid');
+const repoCount = document.getElementById('repoCount');
+const lastPush = document.getElementById('lastPush');
+
+function timeAgo(dateStr){
+  const diff = (Date.now() - new Date(dateStr).getTime()) / 1000;
+  const units = [[31536000,'y'],[2592000,'mo'],[604800,'w'],[86400,'d'],[3600,'h'],[60,'m']];
+  for(const [s,label] of units){
+    const v = Math.floor(diff/s);
+    if(v >= 1) return v+label+' ago';
+  }
+  return 'just now';
+}
+
+fetch(`https://api.github.com/users/${USER}/repos?sort=updated&per_page=6`)
+  .then(r => { if(!r.ok) throw new Error('rate-limited or not found'); return r.json(); })
+  .then(repos => {
+    repoGrid.innerHTML = '';
+    if(!Array.isArray(repos) || repos.length === 0){
+      repoGrid.innerHTML = '<div class="repo-empty">no public repositories yet</div>';
+      repoCount.textContent = '0';
+      return;
+    }
+    repoCount.textContent = repos.length;
+    lastPush.textContent = timeAgo(repos[0].updated_at);
+
+    repos.forEach(repo => {
+      const card = document.createElement('a');
+      card.href = repo.html_url;
+      card.target = '_blank';
+      card.rel = 'noopener';
+      card.className = 'repo-card';
+      card.innerHTML = `
+        <div class="name">${repo.name}</div>
+        <div class="desc">${repo.description ? repo.description : 'no description'}</div>
+        <div class="meta">
+          ${repo.language ? `<span><span class="lang-dot"></span>${repo.language}</span>` : ''}
+          <span>★ ${repo.stargazers_count}</span>
+          <span>${timeAgo(repo.updated_at)}</span>
+        </div>`;
+      repoGrid.appendChild(card);
+    });
+  })
+  .catch(() => {
+    repoGrid.innerHTML = '<div class="repo-error">could not reach github api — view repos directly on <a href="https://github.com/'+USER+'" target="_blank" rel="noopener" style="color:var(--accent)">github.com/'+USER+'</a></div>';
+  });
+</script>
+
+</body>
+</html>
